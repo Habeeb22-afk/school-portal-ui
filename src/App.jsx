@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Badge from "./Badge";
 
 const BASE = "http://localhost:8080";
 
@@ -121,121 +122,183 @@ export default function App() {
 
     if (!user) {
         return (
-            <div style={{ maxWidth: 400, margin: "2rem auto", textAlign: "left" }}>
-                <h1>Login</h1>
-                <form onSubmit={login}>
-                    <input
-                        placeholder="Username"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        required
-                    />
-                    <input
-                        type="password"
-                        placeholder="Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
-                    <button type="submit">Log in</button>
-                </form>
-                {error && <p style={{ color: "red" }}>{error}</p>}
+            <div className="login-wrap">
+                <div className="card">
+                    <div className="login-brand">
+                        <Badge size={72} />
+                        <h1>Elitz School</h1>
+                        <small>Student Portal</small>
+                    </div>
+                    <form className="stack" onSubmit={login}>
+                        <input
+                            placeholder="Username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            required
+                        />
+                        <input
+                            type="password"
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+                        <button className="primary" type="submit">Log in</button>
+                    </form>
+                    {error && <p className="error">{error}</p>}
+                </div>
             </div>
         );
     }
 
+    const topbar = (
+        <div className="brand-bar">
+            <div className="inner">
+                <div className="brand">
+                    <Badge size={40} />
+                    <div>
+                        <h1>Elitz School</h1>
+                        <small>Student Portal</small>
+                    </div>
+                </div>
+                <div className="user">
+                    <span>
+                        {user.username}
+                        <span className="badge">{user.role}</span>
+                    </span>
+                    <button onClick={logout}>Log out</button>
+                </div>
+            </div>
+        </div>
+    );
+
     if (user.role === "STUDENT") {
         return (
-            <div style={{ maxWidth: 600, margin: "2rem auto", textAlign: "left" }}>
-                <p>
-                    Logged in as <b>{user.username}</b> ({user.role}){" "}
-                    <button onClick={logout}>Log out</button>
-                </p>
-                <h1>My results</h1>
-                <ul>
-                    {myScores.map((s) => (
-                        <li key={s.id}>
-                            {s.subject}: {s.mark}
-                        </li>
-                    ))}
-                </ul>
-            </div>
+            <>
+                {topbar}
+                <div className="page">
+                    <div className="card">
+                        <h2>My results</h2>
+                        {myScores.length === 0 ? (
+                            <p className="empty">No results yet.</p>
+                        ) : (
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Mark</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {myScores.map((s) => (
+                                    <tr key={s.id}>
+                                        <td>{s.subject}</td>
+                                        <td>{s.mark}</td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </div>
+                </div>
+            </>
         );
     }
 
     const isAdmin = user.role === "ADMIN";
 
     return (
-        <div style={{ maxWidth: 600, margin: "2rem auto", textAlign: "left" }}>
-            <p>
-                Logged in as <b>{user.username}</b> ({user.role}){" "}
-                <button onClick={logout}>Log out</button>
-            </p>
-            <h1>Students</h1>
+        <>
+            {topbar}
+            <div className="page">
+                <div className="card">
+                    <h2>Students</h2>
 
-            {isAdmin && (
-                <form onSubmit={save}>
-                    <input
-                        placeholder="Name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                    />
-                    <input
-                        placeholder="Class"
-                        value={className}
-                        onChange={(e) => setClassName(e.target.value)}
-                        required
-                    />
-                    <button type="submit">{editingId ? "Update" : "Add"}</button>
-                </form>
-            )}
+                    {isAdmin && (
+                        <form className="row" onSubmit={save}>
+                            <input
+                                placeholder="Name"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                required
+                            />
+                            <input
+                                placeholder="Class"
+                                value={className}
+                                onChange={(e) => setClassName(e.target.value)}
+                                required
+                            />
+                            <button className="primary" type="submit">
+                                {editingId ? "Update" : "Add"}
+                            </button>
+                        </form>
+                    )}
 
-            <ul>
-                {students.map((s) => (
-                    <li key={s.id}>
-                        {s.name} ({s.className}){" "}
-                        {isAdmin && (
-                            <>
-                                <button onClick={() => startEdit(s)}>Edit</button>{" "}
-                                <button onClick={() => remove(s.id)}>Delete</button>
-                            </>
-                        )}
-                    </li>
-                ))}
-            </ul>
+                    {students.length === 0 ? (
+                        <p className="empty">No students yet.</p>
+                    ) : (
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Class</th>
+                                {isAdmin && <th className="right">Actions</th>}
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {students.map((s) => (
+                                <tr key={s.id}>
+                                    <td>{s.name}</td>
+                                    <td>{s.className}</td>
+                                    {isAdmin && (
+                                        <td className="actions">
+                                            <button onClick={() => startEdit(s)}>Edit</button>
+                                            <button className="danger" onClick={() => remove(s.id)}>
+                                                Delete
+                                            </button>
+                                        </td>
+                                    )}
+                                </tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    )}
+                </div>
 
-            <h2>Add a score</h2>
-            <form onSubmit={addScore}>
-                <select
-                    value={scoreStudentId}
-                    onChange={(e) => setScoreStudentId(e.target.value)}
-                    required
-                >
-                    <option value="">Choose student</option>
-                    {students.map((s) => (
-                        <option key={s.id} value={s.id}>
-                            {s.name}
-                        </option>
-                    ))}
-                </select>
-                <input
-                    placeholder="Subject"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    required
-                />
-                <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    placeholder="Mark"
-                    value={mark}
-                    onChange={(e) => setMark(e.target.value)}
-                    required
-                />
-                <button type="submit">Save score</button>
-            </form>
-        </div>
+                <div className="card">
+                    <h2>Add a score</h2>
+                    <form className="row" onSubmit={addScore}>
+                        <select
+                            value={scoreStudentId}
+                            onChange={(e) => setScoreStudentId(e.target.value)}
+                            required
+                        >
+                            <option value="">Choose student</option>
+                            {students.map((s) => (
+                                <option key={s.id} value={s.id}>
+                                    {s.name}
+                                </option>
+                            ))}
+                        </select>
+                        <input
+                            placeholder="Subject"
+                            value={subject}
+                            onChange={(e) => setSubject(e.target.value)}
+                            required
+                        />
+                        <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            placeholder="Mark"
+                            value={mark}
+                            onChange={(e) => setMark(e.target.value)}
+                            required
+                        />
+                        <button className="primary" type="submit">Save score</button>
+                    </form>
+                </div>
+            </div>
+        </>
     );
 }
