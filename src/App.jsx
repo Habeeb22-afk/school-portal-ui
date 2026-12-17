@@ -10,6 +10,7 @@ export default function App() {
     const [error, setError] = useState("");
 
     const [students, setStudents] = useState([]);
+    const [myScores, setMyScores] = useState([]);
     const [name, setName] = useState("");
     const [className, setClassName] = useState("");
     const [editingId, setEditingId] = useState(null);
@@ -29,23 +30,28 @@ export default function App() {
     async function login(e) {
         e.preventDefault();
         const header = "Basic " + btoa(username + ":" + password);
-        const res = await fetch(BASE + "/me", {
-            headers: { Authorization: header, "X-Requested-With": "XMLHttpRequest" },
-        });
-        if (!res.ok) {
-            setError("Wrong username or password");
-            return;
+        try {
+            const res = await fetch(BASE + "/me", {
+                headers: { Authorization: header, "X-Requested-With": "XMLHttpRequest" },
+            });
+            if (!res.ok) {
+                setError("Wrong username or password");
+                return;
+            }
+            setError("");
+            setAuth(header);
+            setUser(await res.json());
+            setPassword("");
+        } catch {
+            setError("Cannot reach the server. Is the backend running?");
         }
-        setError("");
-        setAuth(header);
-        setUser(await res.json());
-        setPassword("");
     }
 
     function logout() {
         setAuth(null);
         setUser(null);
         setStudents([]);
+        setMyScores([]);
     }
 
     async function load() {
@@ -54,13 +60,18 @@ export default function App() {
     }
 
     useEffect(() => {
-        if (!auth) return;
-        fetch(BASE + "/students", {
-            headers: { Authorization: auth, "X-Requested-With": "XMLHttpRequest" },
-        })
-            .then((res) => (res.ok ? res.json() : []))
-            .then(setStudents);
-    }, [auth]);
+        if (!auth || !user) return;
+        const headers = { Authorization: auth, "X-Requested-With": "XMLHttpRequest" };
+        if (user.role === "STUDENT") {
+            fetch(BASE + "/my-scores", { headers })
+                .then((res) => (res.ok ? res.json() : []))
+                .then(setMyScores);
+        } else {
+            fetch(BASE + "/students", { headers })
+                .then((res) => (res.ok ? res.json() : []))
+                .then(setStudents);
+        }
+    }, [auth, user]);
 
     async function save(e) {
         e.preventDefault();
@@ -106,6 +117,25 @@ export default function App() {
                     <button type="submit">Log in</button>
                 </form>
                 {error && <p style={{ color: "red" }}>{error}</p>}
+            </div>
+        );
+    }
+
+    if (user.role === "STUDENT") {
+        return (
+            <div style={{ maxWidth: 600, margin: "2rem auto", textAlign: "left" }}>
+                <p>
+                    Logged in as <b>{user.username}</b> ({user.role}){" "}
+                    <button onClick={logout}>Log out</button>
+                </p>
+                <h1>My results</h1>
+                <ul>
+                    {myScores.map((s) => (
+                        <li key={s.id}>
+                            {s.subject}: {s.mark}
+                        </li>
+                    ))}
+                </ul>
             </div>
         );
     }
