@@ -15,6 +15,10 @@ export default function App() {
     const [className, setClassName] = useState("");
     const [editingId, setEditingId] = useState(null);
 
+    const [scoreStudentId, setScoreStudentId] = useState("");
+    const [subject, setSubject] = useState("");
+    const [mark, setMark] = useState("");
+
     function request(path, options = {}) {
         return fetch(BASE + path, {
             ...options,
@@ -94,6 +98,25 @@ export default function App() {
         setEditingId(s.id);
         setName(s.name);
         setClassName(s.className);
+    }
+
+    async function addScore(e) {
+        e.preventDefault();
+        const res = await request("/scores", {
+            method: "POST",
+            body: JSON.stringify({
+                studentId: Number(scoreStudentId),
+                subject,
+                mark: Number(mark),
+            }),
+        });
+        if (res.ok) {
+            setSubject("");
+            setMark("");
+            alert("Score saved");
+        } else {
+            alert("Could not save. Marks must be 0 to 100.");
+        }
     }
 
     if (!user) {
@@ -181,6 +204,38 @@ export default function App() {
                     </li>
                 ))}
             </ul>
+
+            <h2>Add a score</h2>
+            <form onSubmit={addScore}>
+                <select
+                    value={scoreStudentId}
+                    onChange={(e) => setScoreStudentId(e.target.value)}
+                    required
+                >
+                    <option value="">Choose student</option>
+                    {students.map((s) => (
+                        <option key={s.id} value={s.id}>
+                            {s.name}
+                        </option>
+                    ))}
+                </select>
+                <input
+                    placeholder="Subject"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    required
+                />
+                <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    placeholder="Mark"
+                    value={mark}
+                    onChange={(e) => setMark(e.target.value)}
+                    required
+                />
+                <button type="submit">Save score</button>
+            </form>
         </div>
     );
 }
