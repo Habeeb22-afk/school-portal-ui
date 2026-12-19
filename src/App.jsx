@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Badge from "./Badge";
 
-const BASE = "http://localhost:8080";
+const BASE = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 export default function App() {
     const [auth, setAuth] = useState(null); // Basic auth header
