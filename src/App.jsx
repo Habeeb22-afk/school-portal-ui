@@ -3,6 +3,12 @@ import Badge from "./Badge";
 
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
+const DEMO_ACCOUNTS = [
+    { label: "Admin", username: "admin", password: "Demo@Admin2026" },
+    { label: "Teacher", username: "teacher1", password: "Demo@Teacher2026" },
+    { label: "Student", username: "student1", password: "Demo@Student2026" },
+];
+
 export default function App() {
     const [auth, setAuth] = useState(null); // Basic auth header
     const [user, setUser] = useState(null); // { username, role }
@@ -157,6 +163,28 @@ export default function App() {
                         <button className="primary" type="submit">Log in</button>
                     </form>
                     {error && <p className="error">{error}</p>}
+
+                    <div className="demo-box">
+                        <p className="demo-title">Demo project. Try a role:</p>
+                        <div className="demo-buttons">
+                            {DEMO_ACCOUNTS.map((a) => (
+                                <button
+                                    key={a.label}
+                                    type="button"
+                                    onClick={() => {
+                                        setUsername(a.username);
+                                        setPassword(a.password);
+                                        setError("");
+                                    }}
+                                >
+                                    {a.label}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="demo-note">
+                            Click a role, then Log in. All data is fictional. The first login may take up to a minute.
+                        </p>
+                    </div>
                 </div>
             </div>
         );

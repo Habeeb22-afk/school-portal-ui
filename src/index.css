@@ -147,6 +147,17 @@ th.right { text-align: right; }
 }
 .toggle-password:hover { background: #e6ebff; }
 
+.demo-box {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+.demo-title { margin: 0 0 0.5rem; font-weight: 600; font-size: 0.9rem; }
+.demo-buttons { display: flex; gap: 0.5rem; justify-content: center; }
+.demo-buttons button { flex: 1; }
+.demo-note { margin: 0.75rem 0 0; color: var(--muted); font-size: 0.8rem; }
+
 @media (max-width: 600px) {
   .page { padding: 1rem 0.75rem 2rem; }
   .card { padding: 1rem; }
