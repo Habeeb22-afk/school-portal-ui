@@ -8,6 +8,7 @@ export default function App() {
     const [user, setUser] = useState(null); // { username, role }
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
 
     const [students, setStudents] = useState([]);
@@ -47,6 +48,7 @@ export default function App() {
             setAuth(header);
             setUser(await res.json());
             setPassword("");
+            setShowPassword(false);
         } catch {
             setError("Cannot reach the server. Is the backend running?");
         }
@@ -136,13 +138,22 @@ export default function App() {
                             onChange={(e) => setUsername(e.target.value)}
                             required
                         />
-                        <input
-                            type="password"
-                            placeholder="Password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
+                        <div className="password-field">
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                placeholder="Password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                            <button
+                                type="button"
+                                className="toggle-password"
+                                onClick={() => setShowPassword(!showPassword)}
+                            >
+                                {showPassword ? "Hide" : "Show"}
+                            </button>
+                        </div>
                         <button className="primary" type="submit">Log in</button>
                     </form>
                     {error && <p className="error">{error}</p>}
